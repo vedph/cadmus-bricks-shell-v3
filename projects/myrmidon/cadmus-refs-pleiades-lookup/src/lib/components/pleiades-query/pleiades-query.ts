@@ -56,6 +56,7 @@ import {
   PleiadesSearchScope,
 } from '../../models';
 import { PleiadesApiService } from '../../services/pleiades-api.service';
+import { pleiadesPlaceToResult } from '../../services/pleiades-ref-lookup.service';
 import { PleiadesFiltersStore } from '../../services/pleiades-filters-store';
 import { crossesAntimeridian } from '../../services/pleiades-geo';
 import { getPleiadesErrorMessage } from '../../services/pleiades-helpers';
@@ -330,6 +331,28 @@ export class PleiadesQueryComponent {
 
   public readonly canSortByDistance = computed(
     () => this._draft().spatialMode === 'range' && !!this.mapPoint(),
+  );
+
+  /**
+   * The place currently selected by the user: in the details tab this is
+   * the place being viewed (undefined while loading it), which might not be
+   * among the results; otherwise, it is the place selected in the list or
+   * in the map.
+   */
+  public readonly selectedPlace = computed<PleiadesSearchResult | undefined>(
+    () => {
+      if (this.selectedTab() === DETAILS_TAB) {
+        if (this.detailsLoading() || this.detailsError()) {
+          return undefined;
+        }
+        const place = this.details();
+        if (place) {
+          return pleiadesPlaceToResult(place);
+        }
+      }
+      const id = this.selectedId();
+      return id ? this.results().find((r) => r.id === id) : undefined;
+    },
   );
 
   /**

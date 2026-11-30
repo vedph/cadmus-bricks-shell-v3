@@ -392,6 +392,10 @@ The following endpoints/features were not implemented here but could be useful f
 
 ## History
 
+### 0.1.1
+
+- 2026-11-30: 🐛 fixed the close button of `IconclassBuilderDialogComponent` closing the dialog with an empty string rather than `undefined`, so that the lookup lost its current item.
+
 ### 0.1.0
 
 - 2026-11-26: added the Iconclass builder as the _More_ dialog of the lookup (`IconclassBuilderDialogComponent`, with `ICONCLASS_BUILDER_DIALOG_CONFIG`), to build identifiers step by step via the Iconclass API, getting the same items of the quick search. This requires `@myrmidon/cadmus-refs-lookup` 11.1.0 and new peer dependencies: `@angular/material`, `@myrmidon/cadmus-refs-lookup`, `@myrmidon/iconclass-api`, `@myrmidon/iconclass-builder` (and `@myrmidon/iconclass-ui`, its peer dependency).

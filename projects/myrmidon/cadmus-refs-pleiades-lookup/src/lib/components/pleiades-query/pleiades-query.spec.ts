@@ -722,4 +722,59 @@ describe('PleiadesQueryComponent', () => {
       expect(other.componentInstance.filtersSaved()).toBe(true);
     });
   });
+
+  describe('selected place', () => {
+    beforeEach(async () => {
+      component.search();
+      await flush();
+    });
+
+    it('is undefined without a selection', () => {
+      expect(component.selectedPlace()).toBeUndefined();
+    });
+
+    it('is the result selected in the list or map', () => {
+      fakeMap().selectedId.set('2');
+      expect(component.selectedPlace()?.id).toBe('2');
+      component.selectedId.set(undefined);
+      expect(component.selectedPlace()).toBeUndefined();
+    });
+
+    it('is the viewed place in the details, even if not in results', async () => {
+      component.selectedId.set('1');
+      component.showDetails('99');
+      await flush();
+      expect(component.selectedPlace()?.id).toBe('99');
+      // back to the list
+      component.selectedTab.set(0);
+      expect(component.selectedPlace()?.id).toBe('1');
+    });
+
+    it('is undefined while loading details, or if they fail', async () => {
+      component.selectedId.set('1');
+      component.showDetails('1');
+      await flush();
+      const response = new Subject<PleiadesPlace>();
+      api.getPlace.mockReturnValue(response);
+      component.showDetails('99');
+      expect(component.selectedPlace()).toBeUndefined();
+      response.error(new Error('failed'));
+      expect(component.detailsError()).toBeTruthy();
+      expect(component.selectedPlace()).toBeUndefined();
+    });
+
+    it('falls back to the selected result in empty details', () => {
+      component.selectedId.set('1');
+      component.selectedTab.set(1);
+      expect(component.selectedPlace()?.id).toBe('1');
+    });
+
+    it('is cleared when a new search does not include it', async () => {
+      component.selectedId.set('1');
+      api.search.mockReturnValue(of(page([result('3')])));
+      component.search();
+      await flush();
+      expect(component.selectedPlace()).toBeUndefined();
+    });
+  });
 });

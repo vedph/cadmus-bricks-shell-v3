@@ -94,10 +94,11 @@ export interface IconclassBuilderDialogData extends RefLookupMoreDialogData {
   template: `
     <div class="header">
       <h2 mat-dialog-title>{{ data?.title || 'Iconclass' }}</h2>
+      <!-- a bare mat-dialog-close would close with an empty string -->
       <button
         type="button"
         mat-icon-button
-        mat-dialog-close
+        [mat-dialog-close]="undefined"
         matTooltip="Close without picking"
         aria-label="close"
       >

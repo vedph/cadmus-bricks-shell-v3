@@ -606,7 +606,9 @@ export class PinTargetLookupComponent implements OnInit {
         if (this.externalMode() === undefined) {
           this._draft.update((v) => ({ ...v, external: true }));
         }
-        this.updateTargetFromData();
+        // do not call updateTargetFromData here: without an item there is
+        // no pin to rebuild GID and label from, and the draft might still
+        // be in internal mode, as externalMode is synced by a later effect
       }
     } finally {
       // ensure flag is reset even if there's an error

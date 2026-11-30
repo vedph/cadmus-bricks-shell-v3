@@ -31,7 +31,7 @@ This library provides:
 
 ## Requirements
 
-- `@myrmidon/cadmus-refs-lookup` with `optDialogConfig` (unreleased after 11.0.9) for `PleiadesLookupOptionsComponent`, which needs a large dialog.
+- `@myrmidon/cadmus-refs-lookup` 11.1.0 or later, with `moreDialog` for `PleiadesQueryDialogComponent` and `optDialogConfig` for `PleiadesLookupOptionsComponent`, which needs a large dialog.
 - a running Pleiades API (version 3.0.1 or later for regions and bounding boxes crossing the antimeridian). Its data endpoints are anonymous. Ensure your app's origin is listed in its `AllowedOrigins` setting (CORS).
 - Angular Material with an M3 theme (the components use `--mat-sys-*` tokens).
 - for the map components, [MapLibre GL](https://maplibre.org/) and its Angular wrapper [ngx-maplibre-gl](https://github.com/maplibre/ngx-maplibre-gl).
@@ -173,10 +173,13 @@ To use Pleiades among the providers of a `RefLookupSetComponent` (you can copy t
   // optional: let users set all the filters in the lookup options
   optDialog: PleiadesLookupOptionsComponent,
   optDialogConfig: PLEIADES_LOOKUP_OPTIONS_DIALOG_CONFIG,
+  // optional: let users pick a place from the full search (More button)
+  moreDialog: PleiadesQueryDialogComponent,
+  moreDialogConfig: PLEIADES_QUERY_DIALOG_CONFIG,
 }
 ```
 
-To let users switch from the lookup to the full search, set `[hasMore]="true"` on the lookup and open `PleiadesQueryDialogComponent` on its `moreRequest` (see below).
+⚠️ The two dialogs look similar, as both host the Pleiades query, but have different purposes: `optDialog` (_options_ button) only sets the lookup **filters**, and never picks a place: its _apply_ button does not change the lookup's item. To let users **pick** a place from the full search, set `moreDialog` (_More_ button; see [PleiadesQueryDialogComponent](#pleiadesquerydialogcomponent)).
 
 ### Lookup Options
 
@@ -269,6 +272,7 @@ The component fills its container, laying out map and tabs side by side when the
 - 📡 **signals**:
   - `filters`: the current filters.
   - `filtersSaved`: true if the current filters equal the saved ones.
+  - `selectedPlace`: the selected place (`PleiadesSearchResult?`): the one shown in the details tab when viewing it, else the one selected in the list or map.
 
 ```ts
 import { Component } from "@angular/core";
@@ -308,7 +312,7 @@ The form state is exposed through `form` (a signal form), and the logic converti
 
 ### PleiadesQueryDialogComponent
 
-A dialog wrapping `PleiadesQueryComponent`, closed with the picked place (`PleiadesSearchResult`), or with `undefined` when cancelled. Its data (`PleiadesQueryDialogData`) can set `title`, `request`, `item`, `autoSearch`, `mapStyle`, `initialCenter`, `initialZoom`, `pageSize`, and `defaultScopes`. When there is no `request` but an `item` (a place), the initial request searches the toponyms for its name; `autoSearch` defaults to true in this case.
+A dialog wrapping `PleiadesQueryComponent`, closed with the picked place (`PleiadesSearchResult`), or with `undefined` when cancelled. A bar at its bottom, always visible, shows the place selected in the list, map, or details, with its _accept_ and _cancel_ buttons; the pick button of each place is a shortcut to accept it at once. Its data (`PleiadesQueryDialogData`) can set `title`, `request`, `item`, `autoSearch`, `mapStyle`, `initialCenter`, `initialZoom`, `pageSize`, and `defaultScopes`. When there is no `request` but an `item` (a place), the initial request searches the toponyms for its name; `autoSearch` defaults to true in this case.
 
 This is the **more dialog** of the Pleiades lookup: set it as the `moreDialog` of the lookup configuration, with `PLEIADES_QUERY_DIALOG_CONFIG` (title "Pleiades search", 95vw up to 1600px wide, 90vh high) as its `moreDialogConfig`. The _More_ button of the lookup then opens the full search, starting from the current place, and the place picked there becomes the lookup's item, wherever the lookup is used (see [More Dialogs](../cadmus-refs-lookup/README.md#more-dialogs)):
 
@@ -431,6 +435,13 @@ As MapLibre layers require literal colors, the map resolves these properties int
 - `pleiades-map-style`: `loadPleiadesMapStyle` loads a MapLibre style and patches its filters to avoid null-comparison warnings from third-party styles.
 
 ## History
+
+### 0.2.0
+
+- 2026-11-30:
+  - 🆕 `PleiadesQueryDialogComponent`: added a bottom bar with the selected place and the accept and cancel buttons, always visible whatever the dialog's size.
+  - 🆕 `PleiadesQueryComponent`: new `selectedPlace` signal.
+  - 🐛 `PleiadesQueryDialogComponent`: the close button closed the dialog with an empty string rather than `undefined`, so that the lookup lost its current item.
 
 ### 0.1.0
 

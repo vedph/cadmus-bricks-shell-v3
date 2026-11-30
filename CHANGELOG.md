@@ -2,6 +2,10 @@
 
 > 👉 Version numbers here refer to the Docker image for the demo app. For the libraries history, see the README of each library in this workspace.
 
+- 2026-11-30: fixed documentation of `@myrmidon/cadmus-refs-pleiades-lookup` (README only): the lookup configuration sample lacked `moreDialog`, required to pick a place from the full search.
+- 2026-11-30: fixed the lookup losing its current item when closing the Iconclass builder dialog without picking (`@myrmidon/cadmus-refs-iconclass-lookup` 0.1.1).
+- 2026-11-30: added an accept/cancel bar to the Pleiades query dialog (`@myrmidon/cadmus-refs-pleiades-lookup` 0.2.0).
+- 2026-11-30: fixed GID and label being empty in the target editor when reopening an external asserted composite ID (`@myrmidon/cadmus-refs-asserted-ids` 11.1.1).
 - 2026-11-24: updated Angular and bumped all versions because of small changes in `package.json` of each updated library.
 - 2026-11-13:
   - updated Angular and packages.

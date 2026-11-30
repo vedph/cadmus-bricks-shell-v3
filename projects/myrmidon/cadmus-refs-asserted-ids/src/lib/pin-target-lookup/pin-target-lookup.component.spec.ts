@@ -123,6 +123,25 @@ describe('PinTargetLookupComponent', () => {
     expect(component.target()).toEqual({ gid: 'g1', label: 'l1' });
   });
 
+  for (const externalMode of [true, false, undefined]) {
+    it(`should keep GID and label of a bound external target when externalMode is ${externalMode}`, async () => {
+      const { fixture } = await render(PinTargetLookupComponent, {
+        providers: getProviders(),
+        inputs: {
+          externalMode,
+          hideTargetSelector: true,
+          target: { gid: '573068', label: 'Akte' },
+        },
+      });
+      await fixture.whenStable();
+      const component = fixture.componentInstance;
+
+      expect(component.form.gid().value()).toBe('573068');
+      expect(component.form.label().value()).toBe('Akte');
+      expect(component.form.external().value()).toBe(externalMode ?? true);
+    });
+  }
+
   it('onItemLookupChange should clear itemPart and itemParts when item is falsy', async () => {
     const { fixture } = await render(PinTargetLookupComponent, {
       providers: getProviders(),

@@ -1,6 +1,6 @@
 {
   "name": "@myrmidon/cadmus-refs-pleiades-lookup",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Cadmus - Pleiades gazetteer lookup and search.",
   "exports": {
     ".": "./src/public-api.ts"

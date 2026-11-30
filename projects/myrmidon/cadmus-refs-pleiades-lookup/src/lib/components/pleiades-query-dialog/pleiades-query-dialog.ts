@@ -1,4 +1,10 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  viewChild,
+} from '@angular/core';
 
 import { MatButtonModule } from '@angular/material/button';
 import {
@@ -65,7 +71,9 @@ export const PLEIADES_QUERY_DIALOG_CONFIG: RefLookupMoreDialogConfig = {
 
 /**
  * A dialog wrapping PleiadesQueryComponent, closed with the place picked
- * by the user, or with undefined when cancelled. Open it with a large
+ * by the user, either with the accept button, which picks the place
+ * selected in the query, or directly with the pick button of a place; or
+ * with undefined when cancelled. Open it with a large
  * size, e.g. `{ width: '95vw', maxWidth: '1600px', height: '90vh' }`
  * (see PLEIADES_QUERY_DIALOG_CONFIG). It can be the `moreDialog` of the
  * Pleiades lookup, as it starts from the current item's name.
@@ -79,7 +87,8 @@ export const PLEIADES_QUERY_DIALOG_CONFIG: RefLookupMoreDialogConfig = {
       <button
         type="button"
         mat-icon-button
-        mat-dialog-close
+        class="close"
+        [mat-dialog-close]="undefined"
         aria-label="close"
       >
         <mat-icon>close</mat-icon>
@@ -97,6 +106,35 @@ export const PLEIADES_QUERY_DIALOG_CONFIG: RefLookupMoreDialogConfig = {
         (placePick)="pick($event)"
       />
     </mat-dialog-content>
+    <mat-dialog-actions>
+      <span class="selection" aria-live="polite">
+        @if (selectedPlace(); as p) {
+          <span class="name" [title]="p.name">{{ p.name }}</span>
+          <span class="id">&#35;{{ p.id }}</span>
+        } @else {
+          <em>no place selected</em>
+        }
+      </span>
+      <!-- a bare mat-dialog-close would close with an empty string -->
+      <button
+        type="button"
+        mat-button
+        class="cancel"
+        [mat-dialog-close]="undefined"
+      >
+        cancel
+      </button>
+      <button
+        type="button"
+        mat-flat-button
+        class="accept"
+        [disabled]="!selectedPlace()"
+        (click)="accept()"
+      >
+        <mat-icon>check_circle</mat-icon>
+        accept
+      </button>
+    </mat-dialog-actions>
   `,
   styles: `
     :host {
@@ -118,6 +156,32 @@ export const PLEIADES_QUERY_DIALOG_CONFIG: RefLookupMoreDialogConfig = {
       flex-direction: column;
       max-height: none;
       min-height: 0;
+    }
+    mat-dialog-actions {
+      flex: 0 0 auto;
+      flex-wrap: nowrap;
+      gap: 8px;
+      border-top: 1px solid var(--mat-sys-outline-variant);
+    }
+    .selection {
+      flex: 1 1 auto;
+      min-width: 0;
+      display: flex;
+      gap: 8px;
+      padding-left: 8px;
+      color: var(--mat-sys-on-surface-variant);
+    }
+    .selection .name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: var(--mat-sys-on-surface);
+    }
+    .selection .id {
+      flex: 0 0 auto;
+    }
+    mat-dialog-actions button {
+      flex: 0 0 auto;
     }
     cadmus-pleiades-query {
       flex: 1 1 auto;
@@ -151,6 +215,25 @@ export class PleiadesQueryDialogComponent {
    */
   public readonly autoSearch: boolean =
     this.data?.autoSearch ?? (!this.data?.request && !!this.request);
+
+  public readonly query = viewChild(PleiadesQueryComponent);
+
+  /**
+   * The place selected in the query, to be accepted.
+   */
+  public readonly selectedPlace = computed<PleiadesSearchResult | undefined>(
+    () => this.query()?.selectedPlace(),
+  );
+
+  /**
+   * Close the dialog with the selected place, if any.
+   */
+  public accept(): void {
+    const place = this.selectedPlace();
+    if (place) {
+      this.pick(place);
+    }
+  }
 
   public pick(place: PleiadesSearchResult): void {
     this._dialogRef.close(place);

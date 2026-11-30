@@ -663,6 +663,8 @@ An editable list of asserted IDs.
 
 ## History
 
+- 2026-11-30: v11.1.1
+  - 🐛 fixed `PinTargetLookupComponent` showing empty GID and label when reopening an external target with its source mode commanded by `externalMode` (as in `AssertedCompositeIdComponent`): GID and label were rebuilt from the missing pin data before the external mode was applied.
 - 2026-11-24: v11.1.0
   - 🆕 the features of asserted composite IDs can now be picked from a thesaurus (default, as before), a taxonomy, or typed, according to `ThesOrTaxoSettings` set app-wide via `provideAssertedIdFeatureSettings` (`ASSERTED_ID_FEATURE_SETTINGS`), or per instance via the new `featureSettings` input of `AssertedCompositeIdComponent` and `AssertedCompositeIdsComponent`. See [configuring features](#configuring-features).
   - 🆕 added `AssertedIdFeaturesComponent`, used by `AssertedCompositeIdComponent` to pick features.

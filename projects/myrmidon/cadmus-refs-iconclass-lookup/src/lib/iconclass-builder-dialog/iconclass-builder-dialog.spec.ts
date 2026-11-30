@@ -1,12 +1,22 @@
+import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
+import {
+  MAT_DIALOG_DATA,
+  MatDialogClose,
+  MatDialogModule,
+  MatDialogRef,
+} from '@angular/material/dialog';
+import { By } from '@angular/platform-browser';
 import { NEVER, Observable, of, throwError } from 'rxjs';
 
 import {
   IcoParseResult,
   IconclassService as IconclassApiService,
 } from '@myrmidon/iconclass-api';
-import type { IconclassBuilderResult } from '@myrmidon/iconclass-builder';
+import {
+  IconclassBuilder,
+  type IconclassBuilderResult,
+} from '@myrmidon/iconclass-builder';
 
 import { IconclassNotation } from '../iconclass.service';
 import { IconclassRefLookupService } from '../iconclass-lookup.service';
@@ -153,6 +163,28 @@ describe('IconclassBuilderDialogComponent', () => {
     dialog.accept(builderResult());
     expect(getById).not.toHaveBeenCalled();
     expect((close.mock.calls[0][0] as IconclassNotation).l).toEqual([]);
+  });
+
+  it('should close with undefined on close', () => {
+    TestBed.configureTestingModule({
+      imports: [IconclassBuilderDialogComponent],
+      providers: [
+        { provide: MatDialogRef, useValue: { close: vi.fn() } },
+        { provide: MAT_DIALOG_DATA, useValue: { item: NOTATION } },
+        { provide: IconclassRefLookupService, useValue: { getById } },
+        { provide: IconclassApiService, useValue: { parse } },
+      ],
+    });
+    // keep the template, without the builder
+    TestBed.overrideComponent(IconclassBuilderDialogComponent, {
+      remove: { imports: [IconclassBuilder, MatDialogModule] },
+      add: { imports: [MatDialogClose], schemas: [NO_ERRORS_SCHEMA] },
+    });
+    const fixture = TestBed.createComponent(IconclassBuilderDialogComponent);
+    fixture.detectChanges();
+    const button = fixture.debugElement.query(By.directive(MatDialogClose));
+    // not an empty string, which the lookup would take as an item
+    expect(button.injector.get(MatDialogClose).dialogResult).toBeUndefined();
   });
 
   it('should ignore accepts while resolving', () => {
