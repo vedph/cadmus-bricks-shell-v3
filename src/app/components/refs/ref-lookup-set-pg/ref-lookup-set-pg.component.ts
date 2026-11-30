@@ -14,7 +14,9 @@ import { ViafRefLookupService } from '@myrmidon/cadmus-refs-viaf-lookup';
 import { BiblissimaRefLookupService } from '@myrmidon/cadmus-refs-biblissima-lookup';
 import {
   PLEIADES_LOOKUP_OPTIONS_DIALOG_CONFIG,
+  PLEIADES_QUERY_DIALOG_CONFIG,
   PleiadesLookupOptionsComponent,
+  PleiadesQueryDialogComponent,
   PleiadesRefLookupService,
   PleiadesSearchResult,
 } from '@myrmidon/cadmus-refs-pleiades-lookup';
@@ -80,6 +82,9 @@ export class RefLookupSetPgComponent implements OnDestroy {
         itemLabelGetter: (item: PleiadesSearchResult) => item?.name,
         optDialog: PleiadesLookupOptionsComponent,
         optDialogConfig: PLEIADES_LOOKUP_OPTIONS_DIALOG_CONFIG,
+        // the More button opens the full Pleiades search
+        moreDialog: PleiadesQueryDialogComponent,
+        moreDialogConfig: PLEIADES_QUERY_DIALOG_CONFIG,
       },
     ];
   }
