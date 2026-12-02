@@ -392,6 +392,10 @@ The following endpoints/features were not implemented here but could be useful f
 
 ## History
 
+### 0.1.2
+
+- 2026-12-02: 🐛 `IconclassRefLookupService.getName` returns an empty string for items which are not notations (without `n`), and `IconclassService.getLabel` never returns undefined, so that the lookup does not throw when given items of another service.
+
 ### 0.1.1
 
 - 2026-11-30: 🐛 fixed the close button of `IconclassBuilderDialogComponent` closing the dialog with an empty string rather than `undefined`, so that the lookup lost its current item.

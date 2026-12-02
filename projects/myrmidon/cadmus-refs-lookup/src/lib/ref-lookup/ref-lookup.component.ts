@@ -17,6 +17,7 @@ import { BehaviorSubject, Observable, of } from 'rxjs';
 import {
   debounceTime,
   distinctUntilChanged,
+  map,
   switchMap,
   take,
   tap,
@@ -42,6 +43,14 @@ import { RefLookupOptionsComponent } from '../ref-lookup-options/ref-lookup-opti
 export interface RefLookupFilter {
   limit: number;
   text: string | undefined;
+}
+
+/**
+ * The options of a lookup, with the service which got them.
+ */
+export interface RefLookupItems {
+  service?: RefLookupService;
+  items: any[];
 }
 
 /**
@@ -371,7 +380,14 @@ export class RefLookupComponent {
 
   private readonly _draft = signal<{ lookup: any }>({ lookup: null });
   public readonly form: FieldTree<{ lookup: any }> = form(this._draft);
-  public items$: Observable<any[]>;
+  /**
+   * The lookup options, with the service which got them. A provider switch
+   * (e.g. in a lookup set) changes the service before the debounced lookup
+   * gets the new options, so the template renders only the options got by
+   * the current service: else, the new service's getName would get items
+   * with the shape of the old service, which may throw.
+   */
+  public items$: Observable<RefLookupItems>;
 
   constructor(private _dialog: MatDialog) {
     this.invalid$ = new BehaviorSubject<boolean>(false);
@@ -380,9 +396,10 @@ export class RefLookupComponent {
       debounceTime(300),
       distinctUntilChanged(),
       switchMap((value: any | string) => {
-        if (typeof value === 'string' && this.service()) {
+        const service = this.service();
+        if (typeof value === 'string' && service) {
           this.loading.set(true);
-          return this.service()!
+          return service
             .lookup(
               {
                 ...(this.baseFilter() || {}),
@@ -395,12 +412,13 @@ export class RefLookupComponent {
               tap((v) => {
                 this.invalid$.next(this.required() && !v ? true : false);
                 this.loading.set(false);
-              })
+              }),
+              map((items) => ({ service, items: items || [] })),
             );
         } else {
           this.loading.set(false);
           this.invalid$.next(value ? false : true);
-          return of([value]);
+          return of({ service, items: [value] });
         }
       })
     );
@@ -453,6 +471,13 @@ export class RefLookupComponent {
   private updateValidity(): void {
     this.invalid$.next(this.required() && !this.item() ? true : false);
   }
+
+  /**
+   * The displayWith function of the autocomplete. Material calls it without
+   * this component as `this`, so it must be bound to it.
+   */
+  public readonly displayLookupName = (item: any): string =>
+    this.getLookupName(item);
 
   public getLookupName(item: any): string {
     const service: RefLookupService | undefined = this.service

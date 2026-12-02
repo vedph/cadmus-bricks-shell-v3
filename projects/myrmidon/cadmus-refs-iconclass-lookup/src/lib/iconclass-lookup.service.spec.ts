@@ -86,4 +86,10 @@ describe('IconclassRefLookupService', () => {
   it('getName should return empty for no item', () => {
     expect(service.getName(undefined)).toBe('');
   });
+
+  it('getName should return empty for an item which is not a notation', () => {
+    // e.g. an item of another lookup service, after switching provider
+    expect(service.getName({ name: 'red' } as any)).toBe('');
+    expect(iconclass.getLabel).not.toHaveBeenCalled();
+  });
 });

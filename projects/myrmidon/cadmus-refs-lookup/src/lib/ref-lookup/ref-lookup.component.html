@@ -2,15 +2,21 @@
   <div class="form-row">
     <mat-autocomplete
       #lookupAuto="matAutocomplete"
-      [displayWith]="getLookupName"
+      [displayWith]="displayLookupName"
     >
       <!-- items have no common identity (each lookup service defines its
         own shape) and each response carries fresh objects: track by
         position, so that existing options are updated, not re-created -->
-      @for (i of items$ | async; track $index) {
-        <mat-option [value]="i" (onSelectionChange)="pickItem(i)"
-          >{{ getLookupName(i) }}
-        </mat-option>
+      @if (items$ | async; as result) {
+        <!-- render only the options got by the current service: after
+          a provider switch, the old options have another service's shape -->
+        @if (result.service === service()) {
+          @for (i of result.items; track $index) {
+            <mat-option [value]="i" (onSelectionChange)="pickItem(i)"
+              >{{ getLookupName(i) }}
+            </mat-option>
+          }
+        }
       }
     </mat-autocomplete>
 

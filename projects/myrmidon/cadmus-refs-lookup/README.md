@@ -606,6 +606,11 @@ import { LookupDocReferencesComponent } from "@myrmidon/cadmus-refs-lookup";
 
 ## History
 
+### 11.1.1
+
+- 2026-12-02: 🐛 fixed `RefLookupComponent` rendering the options got by a previous service after its service changed (e.g. when switching provider in a `RefLookupSetComponent`), passing to the new service's `getName` items of another shape, which could throw (e.g. `Cannot read properties of undefined (reading 'indexOf')` when switching to ICONCLASS after picking an item from another provider). `items$` now emits the options with the service which got them (`RefLookupItems`), and only the options of the current service are rendered.
+- 2026-12-02: 🐛 fixed the autocomplete `displayWith` of `RefLookupComponent`, which was passed the unbound `getLookupName` method, so that it always got an empty string: it now uses the bound `displayLookupName`.
+
 ### 11.1.0
 
 - 2026-11-26: added more dialogs, so that the _More_ button of a lookup can open a provider-specific UI to pick the item, working wherever the lookup is used (see [More Dialogs](#more-dialogs)). Previously, the button just emitted `moreRequest`, which could be handled only by the component directly hosting the lookup: inside other bricks (lookup sets, asserted composite IDs, asserted chronotopes) the picked item could not be set back into the lookup. These changes are backwards compatible:

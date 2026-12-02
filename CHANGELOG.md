@@ -2,6 +2,11 @@
 
 > 👉 Version numbers here refer to the Docker image for the demo app. For the libraries history, see the README of each library in this workspace.
 
+## 10.0.18
+
+- 2026-12-02: 🐛 fixed error `Cannot read properties of undefined (reading 'indexOf')` when switching the provider of an external lookup to ICONCLASS after using another provider (e.g. in the asserted composite IDs editor): `@myrmidon/cadmus-refs-lookup` 11.1.1 and `@myrmidon/cadmus-refs-iconclass-lookup` 0.1.2.
+- 2026-12-02: fixed `docker-compose.yml`: Pleiades API connection (it pointed to `localhost` from inside its container) and image 3.0.2, MOL database name (`{0}` is not replaced for MOL), empty `volumes` key in `pleiades-pgsql`.
+
 ## 10.0.17
 
 - 2026-12-02:

@@ -76,7 +76,9 @@ export class IconclassRefLookupService implements RefLookupService {
   }
 
   public getName(item: IconclassNotation | undefined): string {
-    if (!item) {
+    // a lookup may briefly pass items of another service (e.g. after
+    // switching provider in a lookup set): ignore what is not a notation
+    if (!item?.n) {
       return '';
     }
     const full = this._iconclass.getLabel(item);

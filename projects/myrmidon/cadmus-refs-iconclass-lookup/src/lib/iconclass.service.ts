@@ -476,20 +476,22 @@ export class IconclassService {
    * {@link getNotation}.
    * @param lang The preferred language (default English).
    * @returns The label, or the notation code itself if no label is
-   * available.
+   * available, or an empty string if not even the code is available.
    */
   public getLabel(
     notation: IconclassNotation,
     lang: IconclassLanguage | string = 'en',
   ): string {
-    const txt = notation.txt || {};
-    if (txt[lang]) {
+    const txt = notation?.txt || {};
+    if (typeof txt[lang] === 'string' && txt[lang]) {
       return txt[lang]!;
     }
-    if (txt['en']) {
+    if (typeof txt['en'] === 'string' && txt['en']) {
       return txt['en']!;
     }
-    const first = Object.values(txt).find((t) => !!t);
-    return first || notation.n;
+    const first = Object.values(txt).find(
+      (t) => typeof t === 'string' && !!t,
+    );
+    return first || notation?.n || '';
   }
 }

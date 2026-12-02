@@ -103,7 +103,7 @@ describe('RefLookupComponent', () => {
 
   it('should call service.lookup with the typed text and emit matching items', async () => {
     let results: FakeItem[] | undefined;
-    component.items$.subscribe((v) => (results = v));
+    component.items$.subscribe((v) => (results = v.items));
 
     component.form.lookup().value.set('alp');
     // toObservable emits only when change detection runs
@@ -150,7 +150,7 @@ describe('RefLookupComponent', () => {
 
   it('should wrap a non-string value (e.g. a picked item) into an array without calling the service', async () => {
     let results: FakeItem[] | undefined;
-    component.items$.subscribe((v) => (results = v));
+    component.items$.subscribe((v) => (results = v.items));
 
     const item: FakeItem = { id: '1', name: 'Alpha' };
     component.form.lookup().value.set(item);
@@ -159,6 +159,45 @@ describe('RefLookupComponent', () => {
     await advanceDebounce();
 
     expect(results).toEqual([item]);
+  });
+
+  it('should tag the emitted items with the service which got them', async () => {
+    let service$: RefLookupService | undefined;
+    component.items$.subscribe((v) => (service$ = v.service));
+
+    component.form.lookup().value.set('alp');
+    fixture.detectChanges();
+    await advanceDebounce();
+
+    expect(service$).toBe(service);
+  });
+
+  it('should not render the options of a previous service after switching it', async () => {
+    const auto = () =>
+      fixture.debugElement.query(
+        (de) => de.name === 'mat-autocomplete',
+      ).componentInstance;
+    // get some options from the first service
+    component.form.lookup().value.set('a');
+    fixture.detectChanges();
+    await advanceDebounce();
+    fixture.detectChanges();
+    expect(auto().options.length).toBe(2);
+
+    // switch to a service whose getName throws for items of another shape
+    const other = new FakeLookupService();
+    other.getName = (item: any) =>
+      item ? item.label.indexOf(':') + '' : '';
+    fixture.componentRef.setInput('service', other);
+    // the stale options must not be rendered with the new service
+    expect(() => fixture.detectChanges()).not.toThrow();
+    expect(auto().options.length).toBe(0);
+  });
+
+  it('displayLookupName should delegate to the service even when unbound', () => {
+    const fn = component.displayLookupName;
+    expect(fn({ id: '1', name: 'Alpha' })).toBe('Alpha');
+    expect(fn(null)).toBe('');
   });
 
   it('clear should reset item, lookup control and lookupActive', () => {
