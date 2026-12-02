@@ -2,6 +2,11 @@
 
 > 👉 Version numbers here refer to the Docker image for the demo app. For the libraries history, see the README of each library in this workspace.
 
+## 10.0.17
+
+- 2026-12-02:
+  - added MOL and MUFI to lookup providers demo.
+  - updated Angular and packages.
 - 2026-11-30: fixed documentation of `@myrmidon/cadmus-refs-pleiades-lookup` (README only): the lookup configuration sample lacked `moreDialog`, required to pick a place from the full search.
 - 2026-11-30: fixed the lookup losing its current item when closing the Iconclass builder dialog without picking (`@myrmidon/cadmus-refs-iconclass-lookup` 0.1.1).
 - 2026-11-30: added the Pleiades More dialog to the lookup set demo page.

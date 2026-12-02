@@ -55,7 +55,7 @@ services:
 
   # Cadmus Bricks API service
   cadmus-bricks-api:
-    image: vedph2020/cadmus-bricks-api:0.0.4
+    image: vedph2020/cadmus-bricks-api:18.1.2
     restart: unless-stopped
     container_name: cadmus-bricks-api
     depends_on:
@@ -76,7 +76,7 @@ services:
 
   # Cadmus Bricks App service
   cadmus-bricks-app:
-    image: vedph2020/cadmus-bricks-v3:10.0.16
+    image: vedph2020/cadmus-bricks-v3:10.0.17
     restart: unless-stopped
     container_name: cadmus-bricks-app
     depends_on:

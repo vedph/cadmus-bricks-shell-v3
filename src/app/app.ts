@@ -47,6 +47,8 @@ import {
   IconclassNotation,
   IconclassRefLookupService,
 } from '@myrmidon/cadmus-refs-iconclass-lookup';
+import { MufiRefLookupService } from '@myrmidon/cadmus-refs-mufi-lookup';
+import { MolRefLookupService } from '@myrmidon/cadmus-refs-mol-lookup';
 
 // local
 import { WebColorLookup } from './components/refs/ref-lookup-pg/ref-lookup-pg.component';
@@ -85,7 +87,10 @@ export class App {
   }
 
   private configureLookup(storage: RamStorageService): void {
+    const mol = inject(MolRefLookupService);
+    const mufi = inject(MufiRefLookupService);
     storage.store(LOOKUP_CONFIGS_KEY, [
+      // Web color lookup (mock)
       {
         name: 'colors',
         iconUrl: '/img/colors128.png',
@@ -95,6 +100,7 @@ export class App {
         itemIdGetter: (item: any) => item?.value,
         itemLabelGetter: (item: any) => item?.name,
       },
+      // VIAF
       {
         name: 'VIAF',
         iconUrl: '/img/viaf128.png',
@@ -104,6 +110,7 @@ export class App {
         itemIdGetter: (item: any) => item?.viafid,
         itemLabelGetter: (item: any) => item?.term,
       },
+      // Geonames
       {
         name: 'geonames',
         iconUrl: '/img/geonames128.png',
@@ -113,6 +120,7 @@ export class App {
         itemIdGetter: (item: any) => item?.geonameId,
         itemLabelGetter: (item: any) => item?.name,
       },
+      // WHG (World Historical Gazetteer)
       {
         name: 'whg',
         iconUrl: '/img/whg128.png',
@@ -122,6 +130,7 @@ export class App {
         itemIdGetter: (item: GeoJsonFeature) => item?.properties.place_id,
         itemLabelGetter: (item: GeoJsonFeature) => item?.properties.title,
       },
+      // Pleiades
       {
         name: 'Pleiades',
         iconUrl: '/img/pleiades128.png',
@@ -149,6 +158,26 @@ export class App {
         // the More button opens the Iconclass builder
         moreDialog: IconclassBuilderDialogComponent,
         moreDialogConfig: ICONCLASS_BUILDER_DIALOG_CONFIG,
+      },
+      // MOL
+      {
+        name: 'MOL',
+        iconUrl: '/img/mol128.png',
+        description: 'Manus Online Authority File',
+        label: 'ID',
+        service: mol,
+        itemIdGetter: (item: any) => item?.id,
+        itemLabelGetter: (item: any) => mol.getName(item),
+      },
+      // MUFI
+      {
+        name: 'MUFI',
+        iconUrl: '/img/mufi128.png',
+        description: 'Medieval Unicode Font Initiative',
+        label: 'ID',
+        service: inject(MufiRefLookupService),
+        itemIdGetter: (item: any) => item?.id,
+        itemLabelGetter: (item: any) => mufi.getName(item),
       },
       // Zotero
       {
